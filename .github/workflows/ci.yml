@@ -447,3 +447,18 @@ jobs:
 
       - name: Windows named-pipe IPC smoke
         run: cargo test -p rmux-ipc --locked --test named_pipe_integration -- --nocapture
+
+  nix-flake:
+    name: Nix flake check, build, and version gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@8aa03977d8d733052d78f4e008a241fd1dbf36b3
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Flake release gate
+        run: scripts/check-flake.sh
