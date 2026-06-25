@@ -10,19 +10,8 @@
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
 
-      # Single source of truth for the version: parse it out of the workspace
-      # manifest's [workspace.package] table so the number is only ever edited in
-      # Cargo.toml. On release, bump the version there and the flake follows.
-      cargoToml = builtins.readFile ./Cargo.toml;
-      version =
-        let
-          # Match the first `version = "x.y.z"` after the [workspace.package] header.
-          after = nixpkgs.lib.last (nixpkgs.lib.splitString "[workspace.package]" cargoToml);
-          m = builtins.match ".*[\n\r]+version[[:space:]]*=[[:space:]]*\"([^\"]+)\".*" after;
-        in
-        if m == null
-        then throw "flake.nix: could not parse version from [workspace.package] in Cargo.toml"
-        else builtins.head m;
+      cargoToml = builtins.fromTOML (builtins.readFile ./Cargo.toml);
+      version = cargoToml.workspace.package.version;
     in
     {
       packages = forAllSystems (system:
